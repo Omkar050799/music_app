@@ -1,0 +1,19 @@
+# Copy this file to .env and update with your actual values
+
+# Spotify API Credentials
+# Get these from https://developer.spotify.com/dashboard
+SPOTIFY_CLIENT_ID=ad32.....a0f
+SPOTIFY_CLIENT_SECRET=ed45....9fb12d1
+
+# Database Configuration (PostgreSQL)
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=music_app
+DB_USER=postgres
+DB_PASSWORD=Reset@123
+
+# Redis Configuration (usually handled by docker-compose)
+# CELERY_BROKER_URL=redis://redis:6379/0
+# CELERY_RESULT_BACKEND=redis://redis:6379/0
+# REDIS_CACHE_URL=redis://redis:6379/1
+
