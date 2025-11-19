@@ -1,0 +1,120 @@
+services:
+  # Redis service for Celery broker and cache
+  # Note: Since we're using host network mode, we'll use the existing Redis on port 6379
+  # If you want a separate Redis container, uncomment below and change ports
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: music_app_redis
+  #   network_mode: "host"
+  #   volumes:
+  #     - redis_data:/data
+  #   command: redis-server --appendonly yes --port 6380
+  #   restart: unless-stopped
+
+  # PostgreSQL Database service (optional - if using external DB, remove this)
+  # Uncomment if you want to run PostgreSQL in Docker
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: music_app_postgres
+  #   environment:
+  #     POSTGRES_DB: music_app
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: password
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U postgres"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   restart: unless-stopped
+  #   networks:
+  #     - music_app_network
+
+  # Django API service
+  music_app_api_live:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: music_app_api
+    network_mode: "host"
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn musicprj.wsgi:application --name musicprj --workers 2 --bind 127.0.0.1:8000 --log-level info --timeout 1000 --threads 2"
+    volumes:
+      - .:/code
+      - static_volume:/code/static
+      - media_volume:/code/media
+    environment:
+      - DJANGO_SETTINGS_MODULE=musicprj.settings.local
+      - CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+      - CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
+      - REDIS_CACHE_URL=redis://127.0.0.1:6379/1
+      # Database configuration - using localhost since we're on host network
+      - DB_HOST=${DB_HOST:-127.0.0.1}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-music_app}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-Reset@123}
+      # Spotify API credentials (set via .env file)
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID:-}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET:-}
+    restart: unless-stopped
+
+  # Celery Worker service
+  music_app_worker_live:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: music_app_worker
+    network_mode: "host"
+    command: celery -A musicprj worker --loglevel=info --concurrency=2 -n worker_musicprj --max-tasks-per-child=20
+    volumes:
+      - .:/code
+    environment:
+      - DJANGO_SETTINGS_MODULE=musicprj.settings.local
+      - CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+      - CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
+      - REDIS_CACHE_URL=redis://127.0.0.1:6379/1
+      # Database configuration - using localhost since we're on host network
+      - DB_HOST=${DB_HOST:-127.0.0.1}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-music_app}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-Reset@123}
+      # Spotify API credentials (set via .env file)
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID:-}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET:-}
+    restart: unless-stopped
+
+  # Celery Beat service for periodic tasks
+  music_app_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: music_app_beat
+    network_mode: "host"
+    command: celery -A musicprj beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - .:/code
+    environment:
+      - DJANGO_SETTINGS_MODULE=musicprj.settings.local
+      - CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+      - CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
+      - REDIS_CACHE_URL=redis://127.0.0.1:6379/1
+      # Database configuration - using localhost since we're on host network
+      - DB_HOST=${DB_HOST:-127.0.0.1}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-music_app}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-Reset@123}
+    restart: unless-stopped
+
+volumes:
+  static_volume:
+  media_volume:
+  # redis_data:  # Uncomment if using Redis in Docker
+  # postgres_data:  # Uncomment if using PostgreSQL in Docker

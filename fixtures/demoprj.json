@@ -1,0 +1,28 @@
+[
+{
+    "model": "music_app.roles",
+    "pk": 1,
+    "fields": {
+        "name": "Super Admin"
+    }
+},
+{
+    "model": "music_app.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$260000$MLfanKjB2KnQcHSJkAB0G6$MYH+lRH3k8sVSepno+6Dtg0VdzEES/s2JC0H1bgyiD0=",
+        "last_login": null,
+        "is_superuser": true,
+        "first_name": "super",
+        "last_name": "admin",
+        "email": "superuser@gmail.com",
+        "mobile": "9119533042",
+        "username": "superuser",
+        "status": 1,
+        "created_at": "2025-11-19T05:33:13.963Z",
+        "updated_at": "2025-11-19T05:33:13.963Z",
+        "groups": [],
+        "user_permissions": []
+    }
+}
+]

@@ -1,0 +1,454 @@
+{
+	"info": {
+		"_postman_id": "music-discovery-app-api",
+		"name": "Music Discovery App API",
+		"description": "Complete API collection for Music Discovery App including authentication, user management, recommendations, activity tracking, and analytics.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "User Registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"user_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"John\",\n    \"last_name\": \"Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile\": \"1234567890\",\n    \"username\": \"johndoe\",\n    \"password\": \"securepassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								""
+							]
+						},
+						"description": "Register a new user. This is a public endpoint - no authentication required.\n\n**Required fields:** first_name, email, password (min 6 characters)\n**Optional fields:** last_name, mobile, username"
+					},
+					"response": []
+				},
+				{
+					"name": "User Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set(\"access_token\", jsonData.data.token.access_token);",
+									"        pm.collectionVariables.set(\"user_id\", jsonData.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login",
+								""
+							]
+						},
+						"description": "Login with username/email and password to get access token.\n\n**Response includes:** access_token, refresh_token, user details"
+					},
+					"response": []
+				},
+				{
+					"name": "User Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout",
+								""
+							]
+						},
+						"description": "Logout the current user. Invalidates the access token."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for user registration, login, and logout."
+		},
+		{
+			"name": "User Profile",
+			"item": [
+				{
+					"name": "Create or Update User Profile",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"John\",\n    \"last_name\": \"Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile\": \"1234567890\",\n    \"username\": \"johndoe\",\n    \"password\": \"securepassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								""
+							]
+						},
+						"description": "Create or update a user profile with preferences.\n\n**Note:** This endpoint can be used for both creation (if user doesn't exist) and update (if user exists).\n\n**Required fields:** first_name, email, password\n**Optional fields:** last_name, mobile, username"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/users/{{user_id}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Retrieve a user's profile and saved preferences."
+					},
+					"response": []
+				},
+				{
+					"name": "Update User Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"John Updated\",\n    \"last_name\": \"Doe\",\n    \"email\": \"john.updated@example.com\",\n    \"mobile\": \"9876543210\",\n    \"username\": \"johndoe\",\n    \"password\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/{{user_id}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Update user profile. Password is optional - only include if you want to change it."
+					},
+					"response": []
+				}
+			],
+			"description": "User profile management endpoints."
+		},
+		{
+			"name": "Recommendations",
+			"item": [
+				{
+					"name": "Get User Recommendations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/recommendations/{{user_id}}/?page=1&limit=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"recommendations",
+								"{{user_id}}",
+								""
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Items per page (default: 10)"
+								},
+								{
+									"key": "type",
+									"value": "all",
+									"description": "Set to 'all' to get all records without pagination",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Retrieve a cached list of recommended songs for a user.\n\n**Query Parameters:**\n- `page` - Page number (default: 1)\n- `limit` - Items per page (default: 10)\n- `type` - Set to 'all' to get all records without pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Recommendations",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/recommendations/{{user_id}}/refresh/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"recommendations",
+								"{{user_id}}",
+								"refresh",
+								""
+							]
+						},
+						"description": "Trigger refresh of Spotify-based song recommendations (async task).\n\n**Note:** This triggers a background Celery task to fetch new recommendations from Spotify. The recommendations will be updated shortly after the task completes."
+					},
+					"response": []
+				}
+			],
+			"description": "Recommendation endpoints for fetching and refreshing user song recommendations."
+		},
+		{
+			"name": "Activity",
+			"item": [
+				{
+					"name": "Record Song Interaction",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"user\": {{user_id}},\n    \"song_id\": \"song123\",\n    \"song_name\": \"Song Name\",\n    \"artist_name\": \"Artist Name\",\n    \"interaction_type\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/activity/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"activity",
+								""
+							]
+						},
+						"description": "Record a user's interaction with a song.\n\n**Interaction Types:**\n- `1` - play\n- `2` - like\n- `3` - skip\n\n**Required fields:** user, song_id, interaction_type\n**Optional fields:** song_name, artist_name"
+					},
+					"response": []
+				}
+			],
+			"description": "Activity tracking endpoints for recording user interactions with songs."
+		},
+		{
+			"name": "Analytics",
+			"item": [
+				{
+					"name": "Get Overall Analytics Summary",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/analytics/summary/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"analytics",
+								"summary",
+								""
+							]
+						},
+						"description": "Return overall usage and engagement stats.\n\n**Response includes:**\n- total_users - Total active users\n- total_activities - Total user activities\n- total_recommendations - Total recommendations\n- total_plays - Total play interactions\n- total_likes - Total like interactions\n- total_skips - Total skip interactions"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Trending Genres and Artists",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/analytics/trends/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"analytics",
+								"trends",
+								""
+							]
+						},
+						"description": "Return trending genres or artists across all users.\n\n**Response includes:**\n- trending_genres - Array of trending genres with counts\n- trending_artists - Array of trending artists with counts"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User-Specific Analytics",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/analytics/user/{{user_id}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"analytics",
+								"user",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Return a user-specific engagement summary.\n\n**Note:** This endpoint uses PUT method but doesn't require a body - send empty JSON object {}.\n\n**Response includes:**\n- user_id - User ID\n- total_activities - Total activities for the user\n- total_plays - Total play interactions\n- total_likes - Total like interactions\n- total_skips - Total skip interactions\n- favorite_genres - Array of favorite genres\n- favorite_artists - Array of favorite artists"
+					},
+					"response": []
+				}
+			],
+			"description": "Analytics endpoints for usage statistics and trends."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "john@example.com",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "securepassword123",
+			"type": "string"
+		}
+	]
+}
+

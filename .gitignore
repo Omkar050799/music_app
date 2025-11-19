@@ -1,0 +1,20 @@
+# Django
+*.pyc
+__pycache__/
+db.sqlite3
+
+# Environment
+.env
+
+# VSCode
+.vscode/
+
+# Python
+venv/
+*.pyc
+
+# Compiled
+*.log
+
+# Docker
+*.pid
